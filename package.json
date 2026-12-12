@@ -1,0 +1,10 @@
+{
+  "name": "amer-karim-differentiation-toolkit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Differentiation by Amer Karim: a polynomial read the way a student writes it, its first and second derivative, the tangent at a point, the stationary points and their kind, and the average against the instantaneous rate of change",
+  "type": "commonjs",
+  "scripts": { "test": "node --test" },
+  "license": "MIT",
+  "author": "Amer Karim"
+}

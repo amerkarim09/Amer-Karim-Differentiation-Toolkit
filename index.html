@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amer Karim — Differentiation Toolkit</title>
+<style>
+:root{--ink:#13212c;--muted:#5b7085;--line:#d8e1e8;--bg:#f5f8fa;--accent:#0b6f9c;--warn:#a3231b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+header{background:var(--ink);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:1.25rem}
+header p{margin:4px 0 0;color:#b9cddc;font-size:.9rem}
+main{max-width:920px;margin:0 auto;padding:18px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
+input{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfdfe;direction:ltr;text-align:left}
+.hint{color:var(--muted);font-size:.82rem;margin:6px 0 0}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+td.num{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
+.err{color:var(--warn);font-weight:600}
+.big{direction:rtl;text-align:center;background:#f0f7fb;border-radius:8px;padding:10px;margin-top:10px;font-size:1rem}
+.big .ltr{display:inline-block;direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Menlo,Consolas,monospace}
+footer{color:var(--muted);font-size:.82rem;text-align:center;padding:8px 0 24px}
+</style>
+<header>
+  <h1>Amer Karim — Differentiation Toolkit</h1>
+  <p>اشتق كثيرة الحدود، المشتقة الأولى والتانية، المماس عند نقطة، النقاط الحرجة ونوعها، ومعدل التغير</p>
+</header>
+<main>
+
+<section>
+  <h2>1) اشتق الدالة</h2>
+  <div class="grid">
+    <div><label for="p1">الدالة f(x)</label><input id="p1" value="x^3-3x"></div>
+    <div><label for="x1">قيمة x</label><input id="x1" value="2"></div>
+  </div>
+  <button onclick="runD()">احسب</button>
+  <div id="dout"></div>
+  <p class="hint">اكتب الحدود زي ما بتكتبها: 3x^2-2x+5 أو x^3-3x أو 0.5x^2+x. الأس لازم يكون عدد صحيح غير سالب.</p>
+</section>
+
+<section>
+  <h2>2) المماس عند نقطة</h2>
+  <div class="grid">
+    <div><label for="p2">الدالة f(x)</label><input id="p2" value="x^2"></div>
+    <div><label for="x2">نقطة التماس x</label><input id="x2" value="3"></div>
+  </div>
+  <button onclick="runTan()">احسب</button>
+  <div id="tanout"></div>
+  <p class="hint">ميل المماس عند x هو قيمة المشتقة عندها، ومعادلة المماس: y = f(x₀) + f′(x₀)(x − x₀).</p>
+</section>
+
+<section>
+  <h2>3) النقاط الحرجة ونوعها</h2>
+  <div class="grid">
+    <div><label for="p3">الدالة f(x)</label><input id="p3" value="x^3-3x"></div>
+  </div>
+  <button onclick="runStat()">احسب</button>
+  <div id="statout"></div>
+  <p class="hint">النقطة الحرجة عند f′(x) = 0، ونوعها من إشارة المشتقة التانية: موجبة قيمة صغرى، سالبة قيمة عظمى، وصفر نقطة انعطاف. مدعومة لكثيرة حدود من الدرجة الثالثة أو أقل.</p>
+</section>
+
+<section>
+  <h2>4) معدل التغير المتوسط واللحظي</h2>
+  <div class="grid">
+    <div><label for="p4">الدالة f(x)</label><input id="p4" value="x^2"></div>
+    <div><label for="x4a">من x</label><input id="x4a" value="1"></div>
+    <div><label for="x4b">إلى x</label><input id="x4b" value="3"></div>
+  </div>
+  <button onclick="runRate()">احسب</button>
+  <div id="rateout"></div>
+  <p class="hint">المتوسط = (f(b) − f(a)) / (b − a)، واللحظي عند أي نقطة هو المشتقة عندها. كلما قرّبت النقطتين تقارب الاتنين.</p>
+</section>
+
+</main>
+<footer>Amer Karim — Differentiation Toolkit. كل رقم على الصفحة من lib.js نفسه الذي تشتغل عليه الاختبارات.</footer>
+<script src="lib.js"></script>
+<script>
+function txt(id){return document.getElementById(id).value;}
+function num(id){var v=document.getElementById(id).value.trim();if(v===''){throw new Error('الحقل فاضي');}return Number(v);}
+function f(x){
+  if(!isFinite(x)) return '—';
+  var r=Math.round(x*1e6)/1e6;
+  return String(r);
+}
+function row(k,v){return '<tr><td>'+k+'</td><td class="num">'+v+'</td></tr>';}
+function fail(id,e){document.getElementById(id).innerHTML='<p class="err">'+e.message+'</p>';}
+function runD(){
+  try{
+    var f0=DifferentiationToolkit.parsePoly(txt('p1'));
+    var d1=DifferentiationToolkit.derivative(f0);
+    var d2=DifferentiationToolkit.secondDerivative(f0);
+    var x=num('x1');
+    document.getElementById('dout').innerHTML='<table>'+
+      row('f(x)',DifferentiationToolkit.polyToString(f0))+
+      row("f′(x)",DifferentiationToolkit.polyToString(d1))+
+      row("f″(x)",DifferentiationToolkit.polyToString(d2))+
+      row('f عند x المدخلة',f(DifferentiationToolkit.evaluate(f0,x)))+
+      row("f′ عند x المدخلة",f(DifferentiationToolkit.evaluate(d1,x)))+
+      row("f″ عند x المدخلة",f(DifferentiationToolkit.evaluate(d2,x)))+
+      '</table>';
+  }catch(e){fail('dout',e);}
+}
+function runTan(){
+  try{
+    var f0=DifferentiationToolkit.parsePoly(txt('p2'));
+    var t=DifferentiationToolkit.tangent(f0,num('x2'));
+    document.getElementById('tanout').innerHTML='<table>'+
+      row('نقطة التماس',('('+f(t.point.x)+', '+f(t.point.y)+')'))+
+      row('الميل',f(t.slope))+
+      row('الجزء المقطوع من محور y',f(t.intercept))+
+      row('معادلة المماس',t.line)+
+      '</table>';
+  }catch(e){fail('tanout',e);}
+}
+function runStat(){
+  try{
+    var f0=DifferentiationToolkit.parsePoly(txt('p3'));
+    var pts=DifferentiationToolkit.stationaryPoints(f0);
+    if(pts.length===0){document.getElementById('statout').innerHTML='<p class="hint">مفيش نقاط حرجة حقيقية للدالة دي.</p>';return;}
+    var rows='<table><tr><th>x</th><th>f(x)</th><th>f″(x)</th><th>النوع</th></tr>';
+    for(var i=0;i<pts.length;i++){
+      rows+='<tr><td class="num">'+f(pts[i].x)+'</td><td class="num">'+f(pts[i].y)+'</td><td class="num">'+f(pts[i].second)+'</td><td>'+pts[i].kind+'</td></tr>';
+    }
+    document.getElementById('statout').innerHTML=rows+'</table>';
+  }catch(e){fail('statout',e);}
+}
+function runRate(){
+  try{
+    var f0=DifferentiationToolkit.parsePoly(txt('p4'));
+    var a=num('x4a'),b=num('x4b');
+    var avg=DifferentiationToolkit.averageRate(f0,a,b);
+    var d=DifferentiationToolkit.derivative(f0);
+    document.getElementById('rateout').innerHTML='<table>'+
+      row('متوسط معدل التغير',f(avg))+
+      row("f′ عند نقطة البداية",f(DifferentiationToolkit.evaluate(d,a)))+
+      row("f′ عند نقطة النهاية",f(DifferentiationToolkit.evaluate(d,b)))+
+      '</table>'+
+      '<p class="big">المتوسط بين <span class="ltr">'+f(a)+'</span> و <span class="ltr">'+f(b)+'</span> هو <span class="ltr">'+f(avg)+'</span></p>';
+  }catch(e){fail('rateout',e);}
+}
+</script>
+</html>
